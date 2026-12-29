@@ -1,0 +1,15 @@
+# Build artifacts
+/rust/target/
+/rust/dist/
+*.res
+*.obj
+*.pdb
+*.exe
+config.txt
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

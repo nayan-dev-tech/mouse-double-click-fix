@@ -1,0 +1,11 @@
+[package]
+name = "mouse-debouncer"
+version = "1.0.0"
+edition = "2021"
+
+[[bin]]
+name = "MouseDebouncer"
+path = "src/main.rs"
+
+[dependencies]
+mouse-debouncer-core = { path = "../core" }

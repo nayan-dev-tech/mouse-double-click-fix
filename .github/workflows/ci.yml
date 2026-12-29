@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Rust unit tests
+        working-directory: rust
+        run: cargo test -p mouse-debouncer-core
+
+      - name: Build Rust App (Release)
+        working-directory: rust
+        run: cargo build --release -p mouse-debouncer
+
+      - name: Build Rust Installer (Release)
+        working-directory: rust
+        run: cargo build --release -p mouse-debouncer-setup
+
+      - name: Run Rust app & installer self-tests
+        shell: pwsh
+        run: |
+          $p1 = Start-Process -FilePath "rust\target\release\MouseDebouncer.exe" -ArgumentList "--self-test" -Wait -PassThru -NoNewWindow
+          if ($p1.ExitCode -ne 0) { exit $p1.ExitCode }
+          $p2 = Start-Process -FilePath "rust\target\release\MouseDebouncer-Setup.exe" -ArgumentList "--self-test" -Wait -PassThru -NoNewWindow
+          if ($p2.ExitCode -ne 0) { exit $p2.ExitCode }
+
+      - name: Build Legacy C# App
+        shell: powershell
+        run: .\legacy-csharp\build.ps1
+
+      - name: Run Legacy C# self-test
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "legacy-csharp\MouseDebouncer.exe" -ArgumentList "--self-test" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-binaries
+          path: |
+            rust/target/release/MouseDebouncer-Setup.exe
+            rust/target/release/MouseDebouncer.exe
+            legacy-csharp/MouseDebouncer.exe
